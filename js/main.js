@@ -51,6 +51,8 @@
     const entries = read(historyKey(), []);
     return Array.isArray(entries) ? entries.filter(e => e?.rows).slice(0, 30) : [];
   }
+  /* Anonymous play counts. gtag exists only on the public site (see index.html). */
+  const report = (name, params) => root.gtag?.('event', name, params);
   const contacts = new Paws(record);
   const arrows = new Set();
   let guide = null;
@@ -183,6 +185,7 @@
     if (i !== s.index) {
       s.index = i;
       build(byId(s.plan[i].scene));
+      report('scene_play', { scene: s.plan[i].scene, play_mode: settings.style });
       if (sound) {
         sound.setScene(s.plan[i].scene);
         setMusic();
@@ -261,6 +264,7 @@
     const top = settings.track && settings.adaptive && settings.paws && ranking(history(), settings.scenes)[0];
     const favourite = top && top.tries >= 3 ? top.id : null;
     session = { t: 0, total, plan: planSession(rng, minutes, settings.scenes, favourite), index: -1, round: new Round() };
+    report('play_start', { play_mode: settings.style, minutes, scenes_selected: settings.scenes.length });
     runSession(0, false);
     startSound();
     if (sound && sound.scene !== stage.def.id) sound.setScene(stage.def.id);
@@ -290,6 +294,12 @@
 
   function finish() {
     resetInput();
+    report('play_end', {
+      play_mode: settings.style,
+      seconds_played: Math.round(session.t),
+      catches: session.round.catches,
+      finished: session.t >= session.total ? 'yes' : 'no',
+    });
     showResults(session);
     $('hint').classList.remove('show');
     if (sound) {
@@ -331,6 +341,7 @@
     const round = session.round;
     round.record(stage.def.id, session.t, caught, settings.adaptive);
     if (caught) {
+      report('prey_catch', { scene: stage.def.id, prey: hit.p.kind, play_mode: settings.style });
       // Alternate a complete catch with an escape.
       hit.p.vanish = round.catches % 2 === 1;
       mark(effectFor[hit.p.kind], hit.at.x, hit.at.y, hit.p.size * 0.9);

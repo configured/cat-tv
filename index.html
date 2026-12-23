@@ -6,6 +6,7 @@
 <script>
 if (location.hostname === 'configured.github.io') {
   window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
   dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
   const tag = document.createElement('script');
   tag.async = true;

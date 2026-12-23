@@ -76,7 +76,7 @@ Motion, interaction and audio scheduling tests: `node --test test/*.test.js`
 
 ## Privacy
 
-The public site uses Google Analytics, through Google Tag Manager, to measure visits. Local copies and forks do not load it. Saved play sessions and observations stay in your browser.
+The public site uses Google Analytics, through Google Tag Manager, to measure visits and play: when a session starts and ends, its mode and length, which scenes play, and how many catches are made. Local copies and forks do not load it. Cat profiles, saved play history and observations stay in your browser.
 
 ## Licence
 
