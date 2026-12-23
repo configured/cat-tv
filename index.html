@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cat TV</title>
+<meta name="claude:search" content="Cat TV: full-screen moving scenes for cats to watch, with mice in a barn, garden birds, a fish pond, moths at dusk, and a string toy dragged over a rug. A person picks scenes, session length and sound, then the page plays by itself; a paw tap makes prey dart or get caught. Illustrated in blues and straw yellow with live-made sound. Also known as videos for cats or a cat game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+<style>
+:root { color-scheme: light; --straw: #ffe08a; --pale: #fff3c9; --ink: #12244a; --blue: #2456ab; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { height: 100%; }
+body { margin: 0; overflow: hidden; background: #081228; color: var(--ink); font: 17px/1.45 Gabarito, ui-rounded, system-ui, sans-serif; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-mode=play] #stage { cursor: none; }
+
+#panel { position: fixed; inset: 0 auto 0 0; width: 410px; max-width: 100%; padding: 26px 26px 22px; overflow-y: auto; background: var(--straw); display: flex; flex-direction: column; gap: 18px; transition: transform .45s cubic-bezier(.3, .8, .3, 1), visibility .45s; }
+[data-mode=play] #panel, [data-mode=end] #panel { transform: translateX(-102%); visibility: hidden; }
+h1 { margin: 0; font-size: 46px; line-height: 1; font-weight: 800; }
+header p { margin: 8px 0 0; }
+fieldset { border: 0; margin: 0; padding: 0; }
+legend, .name { padding: 0; margin-bottom: 8px; font-weight: 600; }
+[data-mode=paused] .setup { display: none; }
+
+#scenes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+#scenes label { position: relative; display: block; cursor: pointer; font-size: 14px; }
+
+#scenes canvas { display: block; width: 100%; height: auto; border-radius: 10px; opacity: .45; outline: 3px solid transparent; }
+#scenes span { display: block; padding-top: 4px; }
+#scenes input { position: absolute; opacity: 0; inset: 0; }
+#scenes input:checked + canvas { opacity: 1; outline-color: var(--blue); }
+#scenes input:checked ~ span { font-weight: 600; }
+#scenes input:checked ~ span::after { content: " ✓"; color: var(--blue); }
+
+.lengths { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--pale); border-radius: 12px; }
+.lengths label { position: relative; cursor: pointer; }
+.lengths input { position: absolute; opacity: 0; inset: 0; }
+.lengths span { display: grid; place-items: center; min-height: 44px; border-radius: 12px; }
+.lengths input:checked + span { background: var(--ink); color: #fff; font-weight: 600; }
+
+.row { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; cursor: pointer; }
+.row .name { margin: 0; }
+.row small { display: block; font-size: 14px; font-weight: 400; }
+.row input[type=checkbox] { appearance: none; flex: none; width: 54px; height: 32px; margin: 0; border-radius: 16px; background: #a98f45; position: relative; cursor: pointer; transition: background .15s; }
+.row input[type=checkbox]::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.row input[type=checkbox]:checked { background: var(--blue); }
+.row input[type=checkbox]:checked::after { transform: translateX(22px); }
+input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: var(--blue); }
+.volume .row { min-height: 0; }
+
+button { font: inherit; font-weight: 600; min-height: 48px; border: 0; border-radius: 12px; cursor: pointer; padding: 0 22px; }
+#go { width: 100%; min-height: 58px; font-size: 21px; background: var(--ink); color: #fff; }
+#go:hover { background: var(--blue); }
+#stop { width: 100%; margin-top: 8px; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+[hidden] { display: none !important; }
+.care { margin: 0; font-size: 15px; }
+:focus-visible, input:focus-visible + canvas, input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+#hint { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 12px; background: var(--straw); opacity: 0; pointer-events: none; transition: opacity .6s; text-align: center; }
+#hint.show { opacity: 1; }
+#end { position: fixed; inset: 0; display: none; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; color: #b9c8e6; }
+[data-mode=end] #end { display: grid; }
+#end h2 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 600; }
+#end p { margin: 0; max-width: 34ch; }
+#end button { margin-top: 10px; background: #22375f; color: #dbe5f8; }
+
+@media (max-width: 760px) {
+  #panel { inset: auto 0 0 0; width: 100%; max-height: 72%; padding: 20px 18px; gap: 16px; border-radius: 20px 20px 0 0; }
+  [data-mode=play] #panel, [data-mode=end] #panel { transform: translateY(102%); }
+  h1 { font-size: 38px; }
+}
+@media (prefers-reduced-motion: reduce) { #panel, #hint { transition: none; } }
+
+#panel > * { flex-shrink: 0; }
+#panel { overscroll-behavior: contain; }
+#panel header p { font-size: 15px; }
+#panel details { border-top: 1px solid #12244a40; padding-top: 12px; }
+summary { font-weight: 600; cursor: pointer; }
+details > * + * { margin-top: 12px; }
+#modes { grid-template-columns: 1fr 1fr; }
+#scenes span { font-size: 13px; line-height: 1.2; }
+#scenes label:has(input:focus-visible) canvas { outline-offset: 2px; }
+#scenes input, .lengths input { width: 100%; height: 100%; margin: 0; cursor: pointer; }
+fieldset p, details p, #results, #history { font-size: 15px; margin: 8px 0 0; }
+#history, #results { white-space: pre-line; }
+#choose { display: flex; gap: 6px; margin: 0 0 10px; }
+#solo { flex: 1; border: none; border-radius: 10px; font: inherit; color: inherit; }
+#choose button, #solo, #clear { background: var(--pale); min-height: 36px; padding: 0 10px; font-size: 14px; }
+#end { overflow-y: auto; align-content: safe center; }
+#end details { width: min(400px, 100%); text-align: left; }
+#end input, #end select { padding: 8px; border-radius: 8px; width: 100%; font: inherit; color: var(--ink); }
+#end label { display: block; font-size: 15px; }
+#end button { margin-top: 0; }
+#results { max-height: 25vh; overflow: auto; }
+#profile { padding: 8px; border-radius: 8px; width: 100%; font: inherit; border: 0; }
+#panel output { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-mode="menu">
+<canvas id="stage" aria-label="Moving scene for cats"></canvas>
+
+<main id="panel">
+  <header>
+    <h1>Cat TV</h1>
+    <p class="setup">Choose a quick hunt or a longer watch. Stay nearby and let your cat walk away whenever they like.</p>
+  </header>
+  <div>
+    <button id="go" type="button">Start</button>
+    <button id="stop" type="button" hidden>End session</button>
+  </div>
+  <fieldset class="setup"><legend>Mode</legend>
+    <div class="lengths" id="modes">
+      <label><input type="radio" name="style" id="hunt" value="hunt"><span>Paw Play</span></label>
+      <label><input type="radio" name="style" id="watch" value="watch"><span>Cat TV</span></label>
+    </div>
+    <p id="mode-info"></p>
+  </fieldset>
+  <fieldset class="setup"><legend>Session length</legend>
+    <div class="lengths" id="lengths"></div>
+  </fieldset>
+  <fieldset class="setup"><legend>Scenes</legend>
+    <div id="choose"><button type="button" id="all">All scenes</button><select id="solo" aria-label="Play a single scene"></select></div>
+    <div id="scenes"></div>
+    <p id="scene-info"></p>
+  </fieldset>
+  <div class="volume">
+    <div class="row"><label class="name" for="speed">Prey speed</label><output id="speed-out" for="speed"></output></div>
+    <input type="range" id="speed" min="50" max="150" step="10">
+    <div class="row"><label class="name" for="size">Prey size</label><output id="size-out" for="size"></output></div>
+    <input type="range" id="size" min="70" max="140" step="10">
+  </div>
+  <div class="volume">
+    <div class="row"><label class="name" for="volume">Volume</label><span id="volume-out"></span></div>
+    <input type="range" id="volume" min="0" max="100" step="5">
+  </div>
+  <label class="row"><span class="name">Cat music<small>Purring and sliding notes, muted in Plain mouse</small></span><input type="checkbox" id="music"></label>
+  <label class="row"><span class="name">Paw contacts<small>Tap, swipe or hold to catch prey</small></span><input type="checkbox" id="paws"></label>
+  <label class="row"><span class="name">Adaptive play<small>Uses paw contacts to adjust speed and ease off after rapid taps</small></span><input type="checkbox" id="adaptive"></label>
+  <label class="row"><span class="name">Guide prey<small>Move a mouse or use arrow keys. Enable paw contacts for joint play.</small></span><input type="checkbox" id="guide"></label>
+  <details class="setup"><summary>Play history &amp; preferences</summary>
+    <label class="row"><span class="name">Save sessions locally<small>Remember up to 30 sessions per profile in this browser</small></span><input type="checkbox" id="track"></label>
+    <label for="profile">Cat profile</label>
+    <select id="profile"><option value="1">Cat 1</option><option value="2">Cat 2</option><option value="3">Cat 3</option><option value="4">Cat 4</option><option value="5">Cat 5</option><option value="6">Cat 6</option><option value="7">Cat 7</option><option value="8">Cat 8</option><option value="9">Cat 9</option><option value="10">Cat 10</option></select>
+    <p id="history"></p>
+    <button type="button" id="clear">Clear this profile’s history</button>
+    <p>Adaptive play can start with a frequently touched scene. Watching without touching counts as play too. No camera or microphone.</p>
+  </details>
+  <p class="care">Keep the volume low. Secure the screen so it can't tip, stay nearby, and finish with a toy or treat they can really catch. Put real string away after play to prevent swallowing.</p>
+</main>
+
+<p id="hint" role="status">Hold any corner for 2 seconds, or press Esc, for controls</p>
+
+<section id="end">
+  <h2>That's all for now</h2>
+  <p>Offer a real toy or a treat so the hunt ends with a catch.</p>
+  <div id="results"></div>
+  <details id="notes"><summary>Record observations</summary>
+    <label>Seconds before first look<input id="look" type="number" min="0" step="1"></label>
+    <label>Seconds spent watching<input id="watching" type="number" min="0" step="1"></label>
+    <label>Did your cat return voluntarily?<select id="return"><option>Unknown</option><option>Yes</option><option>No</option></select></label>
+    <label>Behaviour<select id="behaviour"><option>Unknown</option><option>Relaxed</option><option>Walked away</option><option>Agitated</option></select></label>
+    <p>Changes save locally as you go.</p>
+  </details>
+  <p id="saved" role="status"></p>
+  <button id="again" type="button">Back to start</button>
+</section>
+
+<script src="js/motion.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/play.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
