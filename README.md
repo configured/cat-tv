@@ -1,6 +1,8 @@
 # Cat TV
 
-Open `index.html` in a browser. There is nothing to install or build. The title font loads from Google Fonts. Offline, the game uses a system font.
+**[Play it in your browser](https://configured.github.io/cat-tv/)**
+
+Or download the files and open `index.html` in a browser. There is nothing to install or build. The title font loads from Google Fonts. Offline, the game uses a system font.
 
 ## Choose how to play
 
@@ -71,3 +73,7 @@ Motion, interaction and audio scheduling tests: `node --test test/*.test.js`
 4. [Cat music study, Phys.org](https://phys.org/news/2015-02-purring-tempo-cats-attention.amp)
 5. [Hearing range of the domestic cat, Heffner & Heffner 1985](https://pubmed.ncbi.nlm.nih.gov/4066516/)
 6. [Playing with your cat, Battersea](https://www.battersea.org.uk/pet-advice/cat-advice/playing-your-cat)
+
+## Licence
+
+[MIT](LICENSE)
