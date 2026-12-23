@@ -74,6 +74,10 @@ Motion, interaction and audio scheduling tests: `node --test test/*.test.js`
 5. [Hearing range of the domestic cat, Heffner & Heffner 1985](https://pubmed.ncbi.nlm.nih.gov/4066516/)
 6. [Playing with your cat, Battersea](https://www.battersea.org.uk/pet-advice/cat-advice/playing-your-cat)
 
+## Privacy
+
+The public site uses Google Analytics, through Google Tag Manager, to measure visits. Local copies and forks do not load it. Saved play sessions and observations stay in your browser.
+
 ## Licence
 
 [MIT](LICENSE)
